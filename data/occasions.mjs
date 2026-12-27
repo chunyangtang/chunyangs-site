@@ -1,0 +1,106 @@
+// Each theme names an artwork directory in src/assets/seasonal.
+// The event ID is also the WebP filename and the key used by the calendar.
+export const occasions = {
+  'new-year': {
+    name: "Happy New Year",
+    text: "Here’s to another year of asking better questions, in the lab and out in the world.",
+    light: 'watercolor',
+    dark: 'cut-paper',
+  },
+  spring: {
+    name: "Spring Festival",
+    zh: "春节",
+    text: "Wishing you a happy Lunar New Year and a full table with the people you love.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  lantern: {
+    name: "Lantern Festival",
+    zh: "元宵节",
+    text: "Under the first full moon of the lunar year, families light lanterns and share tangyuan, sweet rice dumplings.",
+    light: 'watercolor',
+    dark: 'cut-paper',
+  },
+  pi: {
+    name: "Pi Day",
+    text: "From a camera lens to the Moon, the distance around a circle is π times its diameter.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  tsinghua: {
+    name: "Tsinghua Anniversary",
+    zh: "清华校庆",
+    text: "Happy birthday, Tsinghua! To everyone back on campus this weekend, welcome home.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  light: {
+    name: "International Day of Light",
+    text: "A prism separates light into colors. In optical computing, we use light to do the math.",
+    light: 'watercolor',
+    dark: 'screenprint',
+  },
+  accessibility: {
+    name: "Global Accessibility Awareness Day",
+    text: "Try navigating this page with Tab and Shift + Tab. Can you see where the focus lands?",
+    light: 'daylight',
+    dark: 'cut-paper',
+  },
+  'dragon-boat': {
+    name: "Dragon Boat Festival",
+    zh: "端午节",
+    text: "On the river, crews paddle to the beat of a drum. At home, families wrap sticky rice in leaves to make zongzi.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  pride: {
+    name: "Pride Month",
+    monthOnly: true,
+    text: "LGBTQ+ students, researchers and colleagues belong in every lab. Happy Pride!",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  moon: {
+    name: "International Moon Day",
+    text: "On July 20, 1969, humans landed on the Moon for the first time. Tonight, take a moment to look up.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  photography: {
+    name: "World Photography Day",
+    text: "Try photographing a place you pass every day as if you’d just arrived.",
+    light: 'daylight',
+    dark: 'screenprint',
+  },
+  'mid-autumn': {
+    name: "Mid-Autumn Festival",
+    zh: "中秋节",
+    text: "Mooncakes are made for sharing. Even when we’re far apart, we can look up at the same moon.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  sight: {
+    name: "World Sight Day",
+    text: "Everyone deserves access to eye care. My research asks how AI can help clinicians reach more people.",
+    light: 'watercolor',
+    dark: 'cut-paper',
+  },
+  halloween: {
+    name: "Happy Halloween",
+    text: "A black cat has claimed the best seat in the library. Wishing you a good book and a few goosebumps.",
+    light: 'watercolor',
+    dark: 'midnight',
+  },
+  science: {
+    name: "World Science Day",
+    text: "Science belongs to everyone. What’s one discovery you’d love to explain to a friend?",
+    light: 'daylight',
+    dark: 'screenprint',
+  },
+  christmas: {
+    name: "Merry Christmas",
+    text: "Wishing you a little quiet, good company and time to rest at the end of the year.",
+    light: 'daylight',
+    dark: 'midnight',
+  },
+};

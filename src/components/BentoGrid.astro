@@ -1,6 +1,7 @@
 ---
 import { getBlogPosts, contentHref, formatDate } from '../lib/content';
 import { ArrowRight, BookOpen, GraduationCap, Github, Mail, Linkedin, MapPin } from 'lucide-react';
+import SeasonalGreeting from './SeasonalGreeting.astro';
 import { siteProfile } from '../../data/site';
 
 const latestPost = (await getBlogPosts())[0] ?? null;
@@ -19,25 +20,20 @@ const isLatestPostNew = latestPost
   : false;
 ---
 
-<div class="grid grid-cols-1 gap-4 md:grid-cols-4 md:auto-rows-[240px] xl:auto-rows-[190px]">
+<div class="home-grid grid grid-cols-1 gap-4 md:grid-cols-4 md:auto-rows-[240px] xl:auto-rows-[190px]">
 
-  <div class="md:col-span-2 md:row-span-2 rounded-3xl bg-gray-900 dark:bg-black text-gray-100 border border-gray-800 dark:border-gray-700 p-6 md:p-8 flex flex-col justify-between relative overflow-hidden group">
-    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full blur-[100px] opacity-20 -mr-16 -mt-16 transition-opacity group-hover:opacity-30"></div>
+  <div class="profile-card md:col-span-2 md:row-span-2 rounded-3xl bg-gray-900 dark:bg-black text-gray-100 border border-gray-800 dark:border-gray-700 p-6 md:p-8 flex flex-col justify-between relative overflow-hidden group">
+    <div class="profile-glow absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full blur-[100px] opacity-20 -mr-16 -mt-16 transition-opacity group-hover:opacity-30"></div>
     
-    <div class="z-10">
-      <div class="flex items-center gap-3 mb-4">
-         <!-- <span class="px-3 py-1 bg-white/10 rounded-full text-xs font-medium backdrop-blur-sm text-blue-200 border border-white/10">
-           Open for Collaboration
-         </span> -->
-      </div>
+    <div class="profile-intro z-10 pt-4">
       <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-2">{siteProfile.name}</h1>
-      <p class="text-lg md:text-xl text-gray-300 font-light mb-5 md:mb-6">{siteProfile.role}</p>
-      <p class="text-gray-400 text-sm leading-relaxed max-w-sm">
+      <p class="profile-role text-lg md:text-xl text-gray-300 font-light mb-5 md:mb-6">{siteProfile.role}</p>
+      <p class="profile-bio text-gray-400 text-sm leading-relaxed max-w-sm">
         {siteProfile.bio}
       </p>
     </div>
 
-    <div class="z-10 flex gap-4 mt-auto">
+    <div class="profile-links z-10 flex gap-4 mt-auto">
         <a href={`mailto:${siteProfile.email}`} aria-label="Send email" class="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors">
             <Mail size={20} />
         </a>
@@ -51,12 +47,13 @@ const isLatestPostNew = latestPost
             <GraduationCap size={20} />
         </a>
     </div>
+    <SeasonalGreeting />
   </div>
 
-  <a href="/profile" class="md:col-span-1 md:row-span-2 rounded-3xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-6 flex flex-col relative group hover:border-blue-500/50 dark:hover:border-blue-400/50 transition-all hover:shadow-lg hover:-translate-y-1">
+  <a href="/profile" class="research-card md:col-span-1 md:row-span-2 rounded-3xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-6 flex flex-col relative group hover:border-blue-500/50 dark:hover:border-blue-400/50 transition-all hover:shadow-lg hover:-translate-y-1">
     <div class="absolute inset-0 bg-gradient-to-b from-transparent to-gray-50/50 dark:to-gray-900/50 rounded-3xl"></div>
     
-    <div class="relative z-10 flex-1">
+    <div class="research-summary relative z-10 flex-1">
         <div class="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4 group-hover:scale-110 transition-transform">
             <GraduationCap size={20} />
         </div>

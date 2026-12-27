@@ -1,0 +1,47 @@
+---
+import { occasions } from '../../data/occasions.mjs';
+import '../styles/seasonal.css';
+
+// Vite fingerprints these already optimized files. Resolve the paths at build
+// time, but leave src unset until we know the visitor's date and theme.
+const artwork = import.meta.glob<string>('../assets/seasonal/*/*.webp', {
+  eager: true, query: '?url', import: 'default',
+});
+
+function illustration(id: string, collection: string) {
+  const src = artwork[`../assets/seasonal/${collection}/${id}.webp`];
+  if (!src) throw new Error(`Missing seasonal artwork for ${id} (${collection})`);
+  return { collection, src };
+}
+
+const cards = Object.fromEntries(
+  Object.entries(occasions).map(([id, { light, dark, ...copy }]) => [
+    id,
+    { ...copy, images: { light: illustration(id, light), dark: illustration(id, dark) } },
+  ]),
+);
+---
+
+<seasonal-greeting hidden class="season-sheet" data-cards={JSON.stringify(cards)}>
+  <aside class="season-card" aria-labelledby="occasion-name">
+    <div class="season-plate">
+      <img class="season-art" alt="" width="960" height="640" decoding="async" />
+    </div>
+    <div class="season-copy">
+      <time class="season-seal">
+        <span class="season-number"></span>
+        <span class="season-unit"></span>
+      </time>
+      <div class="season-heading">
+        <h2 id="occasion-name"></h2>
+        <span lang="zh-Hans" hidden></span>
+      </div>
+      <p class="season-line"></p>
+    </div>
+  </aside>
+</seasonal-greeting>
+
+<script>
+  import { SeasonalGreeting } from '../lib/seasonal/client';
+  customElements.define('seasonal-greeting', SeasonalGreeting);
+</script>

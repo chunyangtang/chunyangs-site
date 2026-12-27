@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# Local seasonal design studies. The selected artwork lives in src/assets/seasonal/.
+/design/seasonal/
+
 # generated types
 .astro/
 
