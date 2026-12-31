@@ -82,16 +82,6 @@ body[data-celebration] {
 }
 [data-celebration] #scroll-right { background-color: var(--season-link); }
 [data-celebration] #scroll-right:hover { filter: brightness(.9); }
-[data-celebration] #main-content > .page-container { position: relative; }
-[data-celebration] #main-content > .page-container::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 3.5rem;
-  margin-inline: auto;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: var(--season-emblem) center / contain no-repeat;
-}
 
 /* The greeting and profile share the first row of the homepage grid. */
 [data-celebration] .profile-card {
@@ -107,7 +97,7 @@ body[data-celebration] {
   box-shadow: 0 .8rem 1.6rem -1.1rem rgb(10 19 44 / .28);
 }
 [data-celebration] .profile-glow { display: none; }
-[data-celebration] :is(.profile-intro, .profile-links) { width: 48%; }
+[data-celebration] :is(.profile-intro, .profile-links), .season-copy { width: 45%; }
 [data-celebration] .profile-intro { padding-top: 0; }
 [data-celebration] .profile-card h1 {
   font-size: clamp(2rem, 3.8vw, 2.75rem);
@@ -143,6 +133,9 @@ body[data-celebration] {
   place-items: center end;
 }
 .season-art {
+  /* Leave a clear gap before the first visible part of the illustration. */
+  --blend-start: 6%;
+  --edge-mask: linear-gradient(to right, transparent var(--blend-start), black 16%);
   display: block;
   width: 100%;
   width: min(100cqw, 150cqh);
@@ -150,30 +143,30 @@ body[data-celebration] {
   max-height: 100%;
   aspect-ratio: 3 / 2;
   object-fit: contain;
-  mask-image: linear-gradient(to right, transparent var(--blend-start, 0%), black var(--blend-end, 17%)),
+  mask-image: var(--edge-mask),
     linear-gradient(to bottom, transparent,black 5%,black 95%,transparent);
   mask-composite: intersect;
 }
 @container (aspect-ratio >= 3/2) {
   .season-art {
-    mask-image: linear-gradient(to right, transparent var(--blend-start, 0%), black var(--blend-end, 17%));
+    mask-image: var(--edge-mask);
     mask-composite: add;
   }
 }
 .season-copy {
   display: grid;
   grid-template-columns: auto minmax(0,1fr);
-  column-gap: 1rem;
-  width: 49%;
+  column-gap: clamp(.875rem, 1.35vw, 1rem);
   position: relative;
-  align-items: start;
+  /* The date spans the whole greeting on desktop and just the heading on smaller screens. */
+  align-items: center;
 }
 .season-seal {
   position: relative;
   grid-row: 1 / 3;
   box-sizing: border-box;
-  width: 3.8rem;
-  height: 3.8rem;
+  width: clamp(3.5rem, 5.45vw, 3.8rem);
+  aspect-ratio: 1;
   font-family: Georgia, 'Times New Roman', serif;
   color: #f8d79a;
   border-radius: 50%;
@@ -184,8 +177,6 @@ body[data-celebration] {
   justify-content: center;
   gap: .16rem;
   line-height: 1;
-  align-self: start;
-  margin-top: .12rem;
 }
 .season-seal::after {
   content: "";
@@ -200,18 +191,18 @@ body[data-celebration] {
 .season-heading {
   display: flex;
   align-items: center;
-  gap: .35rem .8rem;
+  gap: .25rem .65rem;
   flex-wrap: wrap;
 }
-.season-heading [lang] {
+.season-heading > span {
   color: #f8d79a;
   font-family: "Songti SC", "SimSun", serif;
-  font-size: 1rem;
+  font-size: .95rem;
   letter-spacing: .12em;
 }
 .season-heading h2 {
   color: #fff9ec;
-  font: 400 clamp(1.7rem, 2.5vw, 2.12rem)/1.12 Georgia, "Times New Roman", serif;
+  font: 400 clamp(1.5rem, 5vw, 2rem)/1.12 Georgia, "Times New Roman", serif;
   letter-spacing: -.025em;
   margin: 0;
   text-wrap: balance;
@@ -219,7 +210,7 @@ body[data-celebration] {
 .season-line {
   grid-column: 2;
   max-width: 45ch;
-  text-wrap: pretty;
+  text-wrap: balance;
   margin: .6rem 0 0;
   font-size: .96rem;
   line-height: 1.52;
@@ -227,6 +218,15 @@ body[data-celebration] {
 }
 
 @media (min-width: 48rem) {
+  /* Size the full title to the column beside the date, even after the card
+     reaches its maximum width. Short titles retain the usual size cap. */
+  .season-heading { container-type: inline-size; }
+  .season-sheet[data-title-length="medium"] { --title-size: 8cqi; }
+  .season-sheet[data-title-length="long"] { --title-size: 7.24cqi; }
+  .season-sheet[data-title-length="extra-long"] { --title-size: 6.33cqi; }
+  .season-heading h2 {
+    font-size: clamp(1.375rem, var(--title-size, 9.3cqi), var(--title-cap, 1.63rem));
+  }
   [data-celebration] .home-grid { grid-auto-rows: auto; }
   [data-celebration] .home-grid > :not(.profile-card) { min-height: 12rem; }
   [data-celebration] .research-card {
@@ -250,23 +250,21 @@ body[data-celebration] {
 }
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   [data-celebration] .profile-card { padding: 1.75rem; }
-  [data-celebration] :is(.profile-intro, .profile-links), .season-copy { width: 52%; }
+  [data-celebration] :is(.profile-intro, .profile-links), .season-copy { width: 49%; }
   .season-plate { width: 51%; }
   .season-art {
-    mask-image: linear-gradient(to right, transparent, black var(--blend-end, 15%)),
+    mask-image: var(--edge-mask),
       linear-gradient(to bottom, transparent,black 8%,black 92%,transparent);
     mask-composite: intersect;
   }
-  .season-seal { height: 3rem; width: 3rem; }
+  .season-seal { height: 3rem; width: 3rem; grid-row: 1; }
   .season-number { font-size: 1.18rem; }
   [data-celebration="pride"] .season-number { font-size: 1rem; }
   .season-unit { font-size: .59rem; }
   .season-line { grid-column: 1/-1; }
-  .season-heading { align-self: center; gap: .2rem .5rem; }
-  .season-seal { grid-row: 1; margin: 0; }
+  .season-heading { gap: .25rem .55rem; }
   .season-copy { column-gap: .8rem; }
-  .season-heading h2 { font-size: 1.63rem; }
-  .season-heading [lang] { font-size: .9rem; }
+  .season-heading > span { font-size: .9rem; }
   [data-celebration] .home-grid > :not(.profile-card) { padding: 1.1rem; }
   [data-celebration] .research-card ul { grid-template-columns: 1fr; gap: .18rem; }
 }
@@ -291,10 +289,8 @@ body[data-celebration] {
     mask-composite: add;
   }
   .season-copy { width: 100%; padding: .4rem 1.5rem 1.6rem; column-gap: .85rem; }
-  .season-heading { align-self: center; gap: .17rem .45rem; }
-  .season-heading h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
-  .season-heading [lang] { font-size: .95rem; }
-  .season-seal { width: 3rem; height: 3rem; grid-row: 1; margin: 0; }
+  .season-heading { gap: .17rem .45rem; }
+  .season-seal { width: 3rem; height: 3rem; grid-row: 1; }
   .season-number { font-size: 1.2rem; }
   [data-celebration="pride"] .season-number { font-size: 1rem; }
   .season-unit { font-size: .59rem; }
@@ -303,24 +299,30 @@ body[data-celebration] {
   [data-celebration] .home-grid::after { top: calc(100% - 8vw); }
   [data-celebration] .hobbies-title { margin-bottom: 1.5rem; }
 }
+@media (max-width: 24.375rem) {
+  .season-sheet[data-title-length="extra-long"] .season-copy {
+    padding-inline: clamp(1rem, 12vw - 1.4rem, 1.5rem);
+    column-gap: .625rem;
+  }
+  .season-sheet[data-title-length="extra-long"] .season-seal { width: 2.75rem; height: 2.75rem; }
+  .season-sheet[data-title-length="extra-long"] h2 { font-size: clamp(1.25rem, 6.2vw, 1.5rem); }
+}
 @media (min-width: 64rem) {
-  /* Keep the longer bilingual heading clear of the auditorium's trees. */
-  [data-celebration="tsinghua"] { --blend-start: 7%; --blend-end: 18%; }
-  /* Use the available gap for longer captions before growing the hero. */
-  .season-sheet { padding-top: 1rem; }
+  .season-sheet {
+    --title-cap: clamp(1.7rem, 2.5vw, 2.12rem);
+    padding-top: 1rem;
+  }
 }
 
 /* Blend each illustration into the ground color of its collection. */
-[data-edition="cut-paper"] { --edition-ground: #072b32; --blend-end: 14%; }
+[data-edition="cut-paper"] { --edition-ground: #072b32; }
 [data-edition="screenprint"] { --edition-ground: #103d50; }
 [data-edition="watercolor"] {
   --edition-ground: #fcf2e4;
-  --blend-end: 12%;
   --edition-accent: #8e4927;
 }
 [data-edition="daylight"] {
   --edition-ground: #fffaf0;
-  --blend-end: 12%;
   --edition-accent: #224fae;
 }
 [data-art-theme="light"] :is(.profile-card, .season-sheet) {
@@ -337,7 +339,7 @@ body[data-celebration] {
 [data-art-theme="light"] .profile-links a:hover {
   background: #263e4f20;
 }
-[data-art-theme="light"] .season-heading [lang],
+[data-art-theme="light"] .season-heading > span,
 [data-art-theme="light"] .season-seal {
   color: var(--edition-accent);
   border-color: color-mix(in srgb, currentColor 68%, transparent);
@@ -350,14 +352,14 @@ body[data-celebration] {
 @media (forced-colors: active) {
   [data-celebration] .home-grid::before, [data-celebration] .home-grid::after,
   [data-celebration] .hobbies-title::after, [data-celebration] .site-brand::after,
-  [data-celebration] #main-content > .page-container::after, .season-seal::after, .season-plate { display: none; }
+  .season-seal::after, .season-plate { display: none; }
   [data-celebration] :is(.profile-intro, .profile-links), .season-copy { width: 100%; }
   .season-seal { border-color: CanvasText; }
 }
 @media print {
   [data-celebration] .home-grid::before, [data-celebration] .home-grid::after,
   [data-celebration] .hobbies-title::after, [data-celebration] .site-brand::after,
-  [data-celebration] #main-content > .page-container::after, .season-sheet { display: none; }
+  .season-sheet { display: none; }
   [data-celebration] .profile-card { min-height: 0; }
   [data-celebration] :is(.profile-intro, .profile-links) { width: 100%; }
 }

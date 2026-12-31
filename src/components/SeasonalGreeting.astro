@@ -8,10 +8,11 @@ const artwork = import.meta.glob<string>('../assets/seasonal/*/*.webp', {
   eager: true, query: '?url', import: 'default',
 });
 
-function illustration(id: string, collection: string) {
+function illustration(id: string, art: { collection: string; alt: string }) {
+  const { collection, alt } = art;
   const src = artwork[`../assets/seasonal/${collection}/${id}.webp`];
   if (!src) throw new Error(`Missing seasonal artwork for ${id} (${collection})`);
-  return { collection, src };
+  return { collection, src, alt };
 }
 
 const cards = Object.fromEntries(

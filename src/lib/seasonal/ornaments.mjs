@@ -11,6 +11,8 @@ const violet = ['#9473bf', '#6d56aa', '#ba87c7', '#4e998c'];
 const redbud = ['#cb5b93', '#86439e', '#e485ad', '#3d9480'];
 const blue = ['#75bbd7', '#4783c1', '#3955a0', '#c69851'];
 
+const harvest = ['#d56a43', '#c28338', '#948244', '#e7ac47'];
+
 // Accent, page tint, dark ground, palette and border motif.
 const themes = {
   pride:         ['#7452aa', '#f6f3fd', '#101831', rainbow, 'flag'],
@@ -29,6 +31,27 @@ const themes = {
   photography:   ['#446193', '#f2f7ff', '#0c192b', blue, 'aperture'],
   science:       ['#355e99', '#f0f8ff', '#0c192b', blue, 'orbit'],
   accessibility: ['#454a9b', '#f5f4fe', '#0c192b', violet, 'access'],
+  laba:               ['#96532e', '#fff8ef', '#211c26', harvest, 'sprig'],
+  'african-culture':  ['#935019', '#fff9ec', '#0b2026', ['#dd582c','#d89a16','#157955','#34334a'], 'weave'],
+  jingzhe:            ['#306f59', '#f4faf3', '#122330', ['#69a388','#da8193','#2d7e6a','#e3ae50'], 'rain'],
+  women:              ['#74438a', '#fbf6fe', '#1b162d', ['#9871b6','#be5f89','#438671','#e8aa3b'], 'sprig'],
+  'eid-al-fitr':      ['#126a53', '#f0f8f3', '#092330', ['#40a688','#43925a','#256b62','#dcad4b'], 'weave'],
+  nowruz:             ['#377237', '#f3faef', '#111f27', ['#5da548','#32755c','#8376b9','#d05952'], 'sprig'],
+  qingming:           ['#346956', '#eff7f6', '#10202a', pine, 'rain'],
+  'world-book':       ['#88512e', '#fff9ec', '#152134', harvest, 'pages'],
+  'may-day':          ['#a3412c', '#fff8ee', '#0e2029', ['#d9573e','#258789','#e5a126','#357b92'], 'braid'],
+  running:            ['#0a6d73', '#eef8f9', '#0b202d', ['#f17850','#4d9eb0','#327a80','#edb95b'], 'track'],
+  music:              ['#915223', '#fff8f0', '#191c33', ['#d7814f','#397b92','#63559c','#dda444'], 'staff'],
+  'sao-joao':         ['#a04429', '#fff7ef', '#13202b', ['#e86c40','#efb837','#228e92','#5371ad'], 'flags'],
+  tanabata:           ['#416647', '#f3faf5', '#102130', ['#78a242','#d95b70','#4a91aa','#d6a035'], 'stars'],
+  friendship:         ['#8e502b', '#fff7ef', '#0c1b35', ['#e58750','#4c819c','#508479','#e0aa55'], 'braid'],
+  qixi:               ['#6d4b93', '#f9f5ff', '#111a32', violet, 'stars'],
+  'white-dew':        ['#206c66', '#f1f9f6', '#0e1e2f', sea, 'rain'],
+  'sign-languages':   ['#1d6575', '#f1f7fa', '#0b1d30', ['#e18054','#208b92','#815fa9','#d5a144'], 'braid'],
+  chongyang:          ['#924c21', '#fff8ed', '#151c30', harvest, 'ridge'],
+  'dia-de-muertos':   ['#834180', '#fff5f0', '#201731', ['#d86826','#93589e','#168a81','#eaa127'], 'lace'],
+  'light-snow':       ['#395c8b', '#f1f7ff', '#0b1a32', blue, 'frost'],
+  mountain:           ['#315f82', '#eef7fa', '#0e1a2d', blue, 'ridge'],
 };
 
 const many = (n, draw) => Array.from({length: n}, (_, i) => draw(i)).join('');
@@ -93,7 +116,45 @@ function borders(name, p, mark) {
     upper = twig+group('translate(1440 0) scale(-1 1)',twig)
       + many(14,i=>snow(57+i*100,i%2?42:19,9+(i%3)*5,p[i%3]));
     lower = many(13,i=>snow(16+i*117,90+(i*57)%111,10+(i%4)*6,p[i%3]));
-  } else if (['iris','orbit','aperture','pi','prism','access'].includes(name)) {
+  } else if (name === 'weave') {
+    const band = many(16,i => group(`translate(${i*23} 0)`,
+      fill('M0 14 11 3 22 14 11 25Z',p[i%4]) + fill('M7 14 11 10 15 14 11 18Z',p[(i+2)%4])))
+      + line('M0 0H368M0 28H368',b,2);
+    upper = group('translate(-10 8) rotate(5)',band)+group('translate(1450 8) scale(-1 1) rotate(5)',band);
+    lower = group('translate(1440 195) rotate(180)',upper);
+  } else if (name === 'sprig' || name === 'rain') {
+    const branch = line('M-8 8Q126 52 316 26',b,2)
+      + many(12,i => group(`translate(${i*24} ${10+(.67*i-.041*i*i)*9}) rotate(${26-i*4})`,
+        fill('M0 0Q11-18 26-16Q17-4 0 0M0 0Q12 3 18 22Q3 18 0 0',p[i%3])))
+      + (name === 'rain' ? many(9,i=>line(`M${30+i*45} 9l-10 28`,a,2)) : many(6,i=>circle(i*50,17+(i%3)*14,5,d)));
+    upper = branch + group('translate(1440 0) scale(-1 1)',branch);
+    lower = group('translate(1440 190) rotate(180)',upper);
+  } else if (name === 'flags' || name === 'lace') {
+    const flags = line('M0 4Q180 74 360 4',c,2)
+      + many(10,i => group(`translate(${i*36+18} ${10+1.4*i*(9-i)}) rotate(${18-4*i})`,
+        name === 'flags'
+          ? fill('M-14 0H14V33L0 23-14 33Z',p[i%4])
+          : fill('M-15 0H15V22Q8 35 0 27Q-8 35-15 22ZM0 21L8 13 0 5-8 13Z',p[i%4])));
+    upper = many(4,i=>group(`translate(${i*360} 0)`,flags));
+    lower = group('translate(0 90)',upper);
+  } else if (name === 'ridge') {
+    const ridges = many(3,i=>group(`translate(0 ${i*19})`,
+      fill('M0 80 90 16 143 58 197 31 331 101 520 145H0Z',p[i])));
+    upper = ridges + group('translate(1440 -4) scale(-1 1)',ridges) + circle(1190,31,22,d);
+    lower = group('translate(0 62)',upper);
+  } else if (name === 'frost') {
+    const flakes = many(17,i=>snow(23+i*87,17+(i*47)%58,8+(i%5)*4,p[i%3]));
+    upper = flakes;
+    lower = group('translate(0 103)',flakes);
+  } else if (name === 'staff' || name === 'stars' || name === 'braid') {
+    const count = name === 'staff' ? 5 : 3;
+    const sweep = many(count,i=>group(`translate(0 ${i*8})`,
+      line(`M-10 45Q125 ${-5+i*9} 350 31T794 67T1250 ${33-i*13}T1450 50`,p[i%4],name === 'braid'?5:1.6)));
+    upper = sweep + (name === 'staff'
+      ? at(62,5,1.36,detail)+at(1308,15,1.05,detail)
+      : name === 'stars' ? star(140,38,22,d)+star(1260,30,19,d) : '');
+    lower = group('translate(1440 205) rotate(180)',sweep);
+  } else if (['iris','orbit','aperture','pi','prism','access','pages','track'].includes(name)) {
     const arc = many(9,i=>line(`M-5 ${66+i*10}C240 ${-36+i*7} 516 ${10+i*9} 768 ${85+i*28}S1140 ${2-i*6} 1460 ${34+i*10}`,p[i%p.length],2));
     upper = arc+circle(110,23,9,d)+circle(1310,41,7,c);
     lower = group('translate(1440 220) rotate(180)',arc);

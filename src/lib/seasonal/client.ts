@@ -1,13 +1,24 @@
 import { dateSeal, seasonAt } from './calendar.mjs';
 
-type Illustration = { collection: string; src: string };
+type Illustration = { collection: string; src: string; alt: string };
 type Card = {
   name: string;
   text: string;
   zh?: string;
+  lang?: string;
   monthOnly?: boolean;
   images: { light: Illustration; dark: Illustration };
 };
+
+// Include the space before a bilingual label. CSS fits the chosen scale
+// to the available width and still permits wrapping at larger text sizes.
+function titleLength({ name, zh }: Card) {
+  const length = name.length + (zh ? zh.length + 1 : 0);
+  if (length >= 32) return 'extra-long';
+  if (length >= 29) return 'long';
+  if (length >= 24) return 'medium';
+  return 'short';
+}
 
 // One element owns the homepage listeners. Astro replaces it on navigation.
 export class SeasonalGreeting extends HTMLElement {
@@ -32,12 +43,15 @@ export class SeasonalGreeting extends HTMLElement {
 
   private reset() {
     this.hidden = true;
+    delete this.dataset.titleLength;
     const body = document.body;
     delete body.dataset.celebration;
     delete body.dataset.edition;
     delete body.dataset.artTheme;
     for (const key of this.decorationKeys) body.style.removeProperty('--season-' + key);
-    this.querySelector('img')!.removeAttribute('src');
+    const image = this.querySelector('img')!;
+    image.removeAttribute('src');
+    image.alt = '';
   }
 
   private refresh = () => {
@@ -55,7 +69,7 @@ export class SeasonalGreeting extends HTMLElement {
     if (!card) return this.reset();
 
     const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    const { collection, src } = card.images[theme];
+    const { collection, src, alt } = card.images[theme];
     const image = this.querySelector('img')!;
     const date = this.querySelector('time')!;
     const seal = dateSeal(anchor, card.monthOnly);
@@ -65,9 +79,12 @@ export class SeasonalGreeting extends HTMLElement {
     date.setAttribute('aria-label', seal.label);
     date.querySelector('.season-number')!.textContent = seal.top;
     date.querySelector('.season-unit')!.textContent = seal.bottom;
-    this.querySelector('h2')!.textContent = card.name;
+    this.dataset.titleLength = titleLength(card);
+    const heading = this.querySelector('h2')!;
+    heading.textContent = card.name;
+    heading.lang = card.lang ?? 'en';
     this.querySelector('p')!.textContent = card.text;
-    const translation = this.querySelector<HTMLElement>('[lang]')!;
+    const translation = this.querySelector<HTMLElement>('.season-heading > span')!;
     translation.hidden = !card.zh;
     translation.textContent = card.zh ?? '';
 
@@ -82,6 +99,7 @@ export class SeasonalGreeting extends HTMLElement {
     image.onerror = () => {
       if (this.isConnected && image.hasAttribute('src')) this.reset();
     };
+    image.alt = alt;
     image.src = src;
     this.decorate(id, theme);
   };

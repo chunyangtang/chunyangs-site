@@ -4,38 +4,71 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { imageMetadata } from 'astro/assets/utils';
 import { occasions } from '../data/occasions.mjs';
-import { dateSeal, seasonAt, windowsFor } from '../src/lib/seasonal/calendar.mjs';
+import { dateSeal, greetingOn, seasonAt, windowsFor } from '../src/lib/seasonal/calendar.mjs';
 import { pageTreatment } from '../src/lib/seasonal/ornaments.mjs';
+import { chineseDates } from '../src/lib/seasonal/lunar.mjs';
 
 const on = day => seasonAt(new Date(day + 'T12:00:00+08:00')).id;
 
-test('all 2027 windows open and close at Beijing midnight', () => {
-  const ranges = [
-    ['new-year', '2026-12-31', '2027-01-02'],
-    ['spring', '2027-02-05', '2027-02-12'],
-    ['lantern', '2027-02-19', '2027-02-20'],
-    ['pi', '2027-03-14', '2027-03-14'],
-    ['tsinghua', '2027-04-24', '2027-04-25'],
-    ['light', '2027-05-15', '2027-05-17'],
-    ['accessibility', '2027-05-20', '2027-05-20'],
-    ['dragon-boat', '2027-06-08', '2027-06-10'],
-    ['pride', '2027-06-26', '2027-06-30'],
-    ['moon', '2027-07-20', '2027-07-20'],
-    ['photography', '2027-08-19', '2027-08-19'],
-    ['mid-autumn', '2027-09-13', '2027-09-16'],
-    ['sight', '2027-10-13', '2027-10-15'],
-    ['halloween', '2027-10-30', '2027-10-31'],
-    ['science', '2027-11-10', '2027-11-10'],
-    ['christmas', '2027-12-20', '2027-12-27'],
-    ['new-year', '2027-12-31', '2028-01-02'],
+const DAY = 86_400_000;
+
+test('all 37 occasions and ordinary days in 2027 change at Beijing midnight', () => {
+  // Inclusive first and last dates, followed by the date on the seal.
+  const calendar = [
+    ['new-year', '01-01', '01-02', '01-01'],
+    ['laba', '01-14', '01-15', '01-15'],
+    ['african-culture', '01-24', '01-24', '01-24'],
+    ['spring', '02-05', '02-13', '02-06'],
+    ['lantern', '02-19', '02-20', '02-20'],
+    ['jingzhe', '03-05', '03-06', '03-06'],
+    ['women', '03-08', '03-08', '03-08'],
+    ['eid-al-fitr', '03-10', '03-11', '03-10'],
+    ['pi', '03-14', '03-14', '03-14'],
+    ['nowruz', '03-20', '03-21', '03-21'],
+    ['qingming', '04-04', '04-05', '04-05'],
+    ['world-book', '04-22', '04-23', '04-23'],
+    ['tsinghua', '04-24', '04-25', '04-25'],
+    ['may-day', '05-01', '05-03', '05-01'],
+    ['light', '05-15', '05-17', '05-16'],
+    ['accessibility', '05-20', '05-20', '05-20'],
+    ['running', '06-02', '06-02', '06-02'],
+    ['dragon-boat', '06-08', '06-10', '06-09'],
+    ['music', '06-20', '06-21', '06-21'],
+    ['sao-joao', '06-24', '06-24', '06-24'],
+    ['pride', '06-26', '06-30', '06-26'],
+    ['tanabata', '07-06', '07-07', '07-07'],
+    ['moon', '07-19', '07-20', '07-20'],
+    ['friendship', '07-29', '07-30', '07-30'],
+    ['qixi', '08-06', '08-08', '08-08'],
+    ['photography', '08-18', '08-20', '08-19'],
+    ['white-dew', '09-07', '09-08', '09-08'],
+    ['mid-autumn', '09-13', '09-16', '09-15'],
+    ['sign-languages', '09-23', '09-23', '09-23'],
+    ['chongyang', '10-07', '10-08', '10-08'],
+    ['sight', '10-13', '10-15', '10-14'],
+    ['halloween', '10-30', '10-31', '10-31'],
+    ['dia-de-muertos', '11-01', '11-02', '11-02'],
+    ['science', '11-10', '11-10', '11-10'],
+    ['light-snow', '11-22', '11-23', '11-22'],
+    ['mountain', '12-10', '12-11', '12-11'],
+    ['christmas', '12-20', '12-27', '12-25'],
+    ['new-year', '12-31', '12-31', '2028-01-01'],
   ];
-  for (const [id, first, last] of ranges) {
-    const start = Date.parse(first + 'T00:00:00+08:00');
-    const end = Date.parse(last + 'T23:59:59.999+08:00');
-    assert.equal(seasonAt(new Date(start - 1)).id, null, first);
-    assert.equal(seasonAt(new Date(start)).id, id, first);
-    assert.equal(seasonAt(new Date(end)).id, id, last);
-    assert.equal(seasonAt(new Date(end + 1)).id, null, last);
+  const midnight = md => Date.parse('2027-' + md + 'T00:00:00+08:00');
+  const days = new Map();
+  for (const [id, first, last, seal] of calendar) {
+    const anchor = seal.length === 5 ? '2027-' + seal : seal;
+    for (let t = midnight(first); t <= midnight(last); t += DAY) {
+      assert.ok(!days.has(t), id);
+      days.set(t, { id, anchor });
+    }
+  }
+  assert.equal(days.size, 91);
+  assert.deepEqual(new Set(calendar.map(row => row[0])), new Set(Object.keys(occasions)));
+  for (let t = midnight('01-01'); t <= midnight('12-31'); t += DAY) {
+    const expected = days.get(t) ?? { id: null, anchor: null };
+    assert.deepEqual(seasonAt(new Date(t)), { ...expected, checkInMs: DAY });
+    assert.deepEqual(seasonAt(new Date(t + DAY - 1)), { ...expected, checkInMs: 1 });
   }
 });
 
@@ -61,36 +94,95 @@ test('skip leap-month repeats and keep solar dates beyond the lunar table', () =
   assert.equal(on('2101-03-14'), 'pi');
 });
 
-test('every occasion appears each year through 2100 with deterministic overlaps', () => {
-  const overlaps = new Set();
+test('Laba follows the regular twelfth month even across civil years', () => {
+  assert.equal(on('2041-01-10'), 'laba');
+  assert.equal(on('2041-12-30'), 'laba');
+  assert.ok(!windowsFor(2042).some(w => w.id === 'laba'));
+  assert.equal(on('2030-12-31'), 'laba'); // Laba and New Year share January 1.
+  assert.equal(on('2031-01-01'), 'new-year');
+});
+
+test('Eid al-Fitr appears only on March 10–11, 2027 in Beijing', () => {
+  assert.equal(on('2026-03-21'), 'nowruz');
+  assert.equal(on('2027-03-09'), null);
+  assert.equal(on('2027-03-10'), 'eid-al-fitr');
+  assert.equal(on('2027-03-11'), 'eid-al-fitr');
+  assert.equal(on('2027-03-12'), null);
+  for (let year = 2026; year <= 2101; year++) {
+    const dates = windowsFor(year).filter(w => w.id === 'eid-al-fitr');
+    assert.equal(dates.length, year === 2027 ? 1 : 0, String(year));
+  }
+});
+
+test('shared dates keep both greetings within their own windows', () => {
+  assert.equal(on('2029-05-16'), 'light');
+  assert.equal(on('2029-05-17'), 'accessibility');
+  assert.equal(on('2030-05-15'), 'light');
+  assert.equal(on('2030-05-16'), 'accessibility');
+  assert.equal(on('2030-05-17'), 'light');
+  assert.equal(on('2031-01-24'), 'african-culture');
+  assert.equal(on('2031-06-23'), 'sao-joao');
+  assert.equal(on('2031-06-24'), 'dragon-boat');
+  assert.equal(on('2034-03-04'), 'jingzhe');
+  assert.equal(on('2034-03-05'), 'lantern');
+  assert.equal(on('2034-08-19'), 'photography');
+  assert.equal(on('2034-08-20'), 'qixi');
+  assert.equal(on('2058-06-26'), 'dragon-boat');
+  assert.equal(on('2058-06-27'), 'pride');
+});
+
+test('overlaps through 2100 are independent of registration order', () => {
+  let overlaps = 0, sameDate = 0;
+  for (let year = 2027; year <= 2100; year++) {
+    const windows = windowsFor(year);
+    const reverse = [...windows].reverse();
+    for (let time = Date.UTC(year, 0, 1); time < Date.UTC(year + 1, 0, 1); time += DAY) {
+      const day = new Date(time).toISOString().slice(0, 10);
+      const matches = windows.filter(w => w.start <= day && day < w.end);
+      if (matches.length < 2) continue;
+      overlaps++;
+      assert.equal(matches.length, 2, `Review a new three-way overlap on ${day}`);
+      const selected = greetingOn(windows, day);
+      assert.deepEqual(selected, greetingOn(reverse, day), day);
+      const exact = matches.filter(w => w.anchor === day && w.id !== 'pride');
+      if (exact.length === 1) assert.equal(selected.id, exact[0].id, day);
+      if (exact.length === 2) sameDate++;
+      const onlyDay = matches.find(w => Date.parse(w.end) - Date.parse(w.start) === DAY);
+      if (onlyDay) assert.equal(selected.id, onlyDay.id, day);
+    }
+  }
+  assert.deepEqual({ overlaps, sameDate }, { overlaps: 190, sameDate: 40 });
+});
+
+test('every scheduled occasion has a visible day through 2100, even when dates overlap', () => {
   for (let year = 2026; year <= 2100; year++) {
-    const days = new Map();
-    for (const { id, anchor, start, end } of windowsFor(year)) {
-      assert.ok(start <= anchor && anchor < end);
+    const windows = windowsFor(year);
+    const expected = new Set(Object.keys(occasions));
+    if (!chineseDates[year].laba.length) expected.delete('laba');
+    if (year !== 2027) expected.delete('eid-al-fitr');
+    const anchored = windows.filter(w => w.anchor.startsWith(String(year)));
+    assert.deepEqual(new Set(anchored.map(w => w.id)), expected, String(year));
+    for (const { id, anchor, start, end } of anchored) {
+      assert.ok(occasions[id] && start <= anchor && anchor < end, id);
       const date = new Date(anchor);
       if (id === 'tsinghua') {
         assert.equal(date.getUTCDay(), 0);
         assert.equal(date.getUTCMonth(), 3);
         assert.ok(date.getUTCDate() >= 24);
       }
-      if (id === 'accessibility' || id === 'sight') {
-        const first = id === 'accessibility' ? 15 : 8;
-        assert.equal(date.getUTCDay(), 4);
+      if (id === 'running' || id === 'accessibility' || id === 'sight') {
+        const first = { running: 1, accessibility: 15, sight: 8 }[id];
+        assert.equal(date.getUTCDay(), id === 'running' ? 3 : 4);
         assert.ok(date.getUTCDate() >= first && date.getUTCDate() < first + 7);
       }
-      for (let t = Date.parse(start); t < Date.parse(end); t += 86_400_000) {
-        const day = new Date(t).toISOString().slice(0, 10);
-        if (!day.startsWith(String(year))) continue;
-        if (days.has(day)) overlaps.add(days.get(day) + ' before ' + id);
-        else days.set(day, id);
+      let visible = false;
+      for (let t = Date.parse(start); t < Date.parse(end); t += DAY) {
+        const actual = seasonAt(new Date(t));
+        if (actual.id === id && actual.anchor === anchor) visible = true;
       }
+      assert.ok(visible, `${id} on ${anchor} is completely hidden`);
     }
-    assert.deepEqual(new Set(days.values()), new Set(Object.keys(occasions)), String(year));
-    for (const [day, id] of days) assert.equal(on(day), id, day);
   }
-  assert.deepEqual(overlaps, new Set([
-    'accessibility before light', 'dragon-boat before pride', 'mid-autumn before sight',
-  ]));
 });
 
 test('only the homepage includes the greeting and its illustration starts unloaded', () => {
@@ -115,8 +207,9 @@ test('both themes ship the selected 3:2 WebPs, readable copy and complete orname
   for (const [id, card] of Object.entries(cards)) {
     assert.ok(card.name && card.text);
     for (const theme of ['light', 'dark']) {
-      const { collection, src } = card.images[theme];
-      assert.equal(collection, occasions[id][theme]);
+      const { collection, src, alt } = card.images[theme];
+      assert.ok(alt.trim() && alt !== card.text, id);
+      assert.deepEqual({ collection, alt }, occasions[id][theme]);
       const path = fileURLToPath(new URL(`../src/assets/seasonal/${collection}/${id}.webp`, import.meta.url));
       const art = readFileSync(path);
       const { width, height, format } = await imageMetadata(art, path);
